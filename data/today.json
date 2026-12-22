@@ -1,7 +1,7 @@
 {
   "date": "2026-12-21",
   "label": "Monday night, December 21",
-  "headline": "Laundry in, bag packed, bed by 11:30",
+  "headline": "Laundry in, bag packed, bed by 11:35",
   "energy": "High",
   "window": "About 1.5 hours",
   "doFirst": "Put the trip laundry in the washer.",
@@ -25,55 +25,39 @@
   ],
   "sections": [
     {
-      "name": "Now",
-      "time": "10:15 PM",
+      "name": "Tonight",
+      "time": "",
       "tasks": [
         {
           "id": "wash",
           "title": "Start laundry, trip clothes first",
+          "start": "22:30",
+          "end": "22:40",
           "size": "10 min",
           "first": "Grab what you want for the trip that is not clean and put it in the washer."
-        }
-      ]
-    },
-    {
-      "name": "While the wash runs",
-      "time": "10:25 PM",
-      "tasks": [
+        },
         {
           "id": "pack",
           "title": "Pack the bag",
+          "start": "22:40",
+          "end": "23:10",
           "size": "30 min",
           "first": "Put the Ziploc bags and toiletries on your bed next to the outfits.",
           "pair": "Spanish audio or a podcast"
         },
         {
-          "id": "note",
-          "title": "Leave out what you need tomorrow and Wednesday morning",
-          "size": "5 min",
-          "first": "Write those items on a note and set it on top of the bag."
-        },
-        {
-          "id": "dryer",
-          "title": "Move laundry to the dryer",
-          "size": "2 min",
-          "first": "Go when the washer ends."
-        }
-      ]
-    },
-    {
-      "name": "Wind down",
-      "time": "11:10 PM",
-      "tasks": [
-        {
-          "id": "fold",
-          "title": "Fold the dry trip clothes into the bag",
+          "id": "setout",
+          "title": "Set out tomorrow's things, move laundry to the dryer",
+          "start": "23:10",
+          "end": "23:20",
           "size": "10 min",
-          "first": "Pull only the trip clothes out of the dryer."
+          "first": "Write what you still need tomorrow and Wednesday morning on a note on top of the bag."
         },
         {
           "id": "bed",
           "title": "Get ready for bed",
+          "start": "23:20",
+          "end": "23:35",
           "size": "15 min",
           "first": "Phone on the charger first."
         }
@@ -84,6 +68,12 @@
       "name": "Morning",
       "time": "Tuesday",
       "tasks": [
+        {
+          "id": "fold",
+          "title": "Fold the dry trip clothes into the bag",
+          "size": "10 min",
+          "first": "Pull only the trip clothes out of the dryer."
+        },
         {
           "id": "edits",
           "title": "Web design team edits on the redesign pages",
