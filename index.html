@@ -305,10 +305,10 @@ button,input,select{font-family:inherit;}
   .cal-tools .seg{display:none;}
 }
 </style>
-<link rel="stylesheet" href="assets/brain.css?v=2612220317">
+<link rel="stylesheet" href="assets/brain.css?v=2612220324">
 </head>
 <body>
-<script src="assets/shell.js?v=2612220317"></script>
+<script src="assets/shell.js?v=2612220324"></script>
 
 <main class="page">
   <div class="head">
@@ -318,12 +318,6 @@ button,input,select{font-family:inherit;}
 
   <div class="grid">
     <div class="stack">
-      <!-- TODAY'S PLAN: filled from data/today.json, which the morning energy check-in rewrites each day. Hidden until there is a plan. -->
-      <section class="card" id="plan-card" hidden>
-        <div class="card-h"><div class="card-t" id="plan-title">Today&rsquo;s plan</div><div class="plan-meta" id="plan-meta"></div></div>
-        <div id="plan"></div>
-      </section>
-
       <!-- CALENDAR -->
       <section class="card" id="cal-card">
         <div class="card-h">
@@ -346,6 +340,12 @@ button,input,select{font-family:inherit;}
         </div>
         <div id="cal"></div>
         <div class="legend" id="legend"></div>
+      </section>
+
+      <!-- TODAY'S PLAN: filled from data/today.json, which the morning energy check-in rewrites each day. Shown only in the calendar's Day view, under the calendar. -->
+      <section class="card" id="plan-card" hidden>
+        <div class="card-h"><div class="card-t" id="plan-title">Today&rsquo;s plan</div><div class="plan-meta" id="plan-meta"></div></div>
+        <div id="plan"></div>
       </section>
 
       <!-- RIGHT NOW -->
@@ -410,11 +410,11 @@ button,input,select{font-family:inherit;}
   </div>
 </div>
 
-<script src="assets/gate.js?v=2612220317"></script>
-<script src="assets/gcal.js?v=2612220317"></script>
-<script src="assets/backup.js?v=2612220317"></script>
-<script src="assets/learn-today.js?v=2612220317"></script>
-<script src="assets/lessons.js?v=2612220317"></script>
+<script src="assets/gate.js?v=2612220324"></script>
+<script src="assets/gcal.js?v=2612220324"></script>
+<script src="assets/backup.js?v=2612220324"></script>
+<script src="assets/learn-today.js?v=2612220324"></script>
+<script src="assets/lessons.js?v=2612220324"></script>
 <script>
 /* ───────── helpers ───────── */
 function lsGet(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch(e){return null;}}
@@ -787,7 +787,7 @@ $('sync').onclick=function(){
   setSync('on busy','Signing in…');
   GCal.signIn().then(function(){return loadGoogle(true);}).catch(function(err){syncLabel();flash(err.message,true);});
 };
-function refresh(){closePop();renderCal();if(GCal.configured())loadGoogle(false);}
+function refresh(){closePop();renderCal();safe(renderPlan);if(GCal.configured())loadGoogle(false);}
 /* while Google's sign-in is still valid, pull fresh events when you come back to the tab (no pop-up needed) */
 function autoSync(){if(document.visibilityState==='visible'&&GCal.configured()&&GCal.connected()&&(!gAt||Date.now()-gAt>5*60000))loadGoogle(true);}
 document.addEventListener('visibilitychange',autoSync);window.addEventListener('focus',autoSync);setInterval(autoSync,10*60000);
@@ -1145,11 +1145,14 @@ function renderCount(){
       sections:[{name, time, later?, tasks:[{id, title, size, first, pair?}]}…], laterTitle}
    Sections marked later are shown under laterTitle and don't count toward progress.
    brain2DayPlanTicks1 {date, done:{taskId:true}}: what you've ticked, kept for that plan's date only. */
-var PLAN_SK='brain2DayPlanTicks1',dayPlan=null,PLAN_URL='https://raw.githubusercontent.com/surfthebeaches5-alt/brain2/claude/plan-data/data/today.json';
+/* the plan belongs to the Day view: it appears under the calendar when Day is showing today (or the day the plan was written for) */
+function planShows(){return view==='day'&&(+anchor===+today()||(!!dayPlan&&dk(anchor)===dayPlan.date));}
+var planState='',PLAN_SK='brain2DayPlanTicks1',dayPlan=null,PLAN_URL='https://raw.githubusercontent.com/surfthebeaches5-alt/brain2/claude/plan-data/data/today.json';
 function planTicks(){var t=lsGet(PLAN_SK);return t&&dayPlan&&t.date===dayPlan.date&&t.done&&typeof t.done==='object'?t.done:{};}
 function renderPlan(){
   var p=dayPlan,card=$('plan-card');
-  if(!p||!Array.isArray(p.sections)){card.hidden=true;return;}
+  if(planState==='locked'){planLocked();return;}
+  if(!p||!Array.isArray(p.sections)||!planShows()){card.hidden=true;return;}
   var done=planTicks(),isToday=p.date===dk(today()),total=0,dn=0,body='',laterOpen=false;
   p.sections.forEach(function(s){
     var rows=(s.tasks||[]).map(function(t){
@@ -1179,17 +1182,18 @@ function planToggle(row){
   lsSet(PLAN_SK,{date:dayPlan.date,done:next});renderPlan();
   var again=document.querySelector('#plan .ptask[data-id="'+String(id).replace(/"/g,'')+'"]');if(again&&document.activeElement===document.body)again.focus();
 }
-$('plan').addEventListener('click',function(e){if(e.target.closest('#plan-unlock')){if(B2Gate()){$('plan-card').hidden=true;loadPlan();}return;}if(e.target.closest('summary'))return;planToggle(e.target.closest('.ptask'));});
+$('plan').addEventListener('click',function(e){if(e.target.closest('#plan-unlock')){if(B2Gate()){planState='';$('plan-card').hidden=true;loadPlan();}return;}if(e.target.closest('summary'))return;planToggle(e.target.closest('.ptask'));});
 $('plan').addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&e.target.classList&&e.target.classList.contains('ptask')){e.preventDefault();planToggle(e.target);}});
 /* the plan sits behind the same password as Finances and Library: until it has been typed in this browser, the card only offers to unlock */
 function planLocked(){
   $('plan-title').textContent='Today\u2019s plan';$('plan-meta').innerHTML='<span class="chip">Locked</span>';
   $('plan').innerHTML='<div class="empty" style="font-style:normal">Your plan for the day is hidden until you unlock it on this device.</div><button class="btn soft" id="plan-unlock" type="button">Unlock</button>';
-  $('plan-card').hidden=false;
+  $('plan-card').hidden=!planShows();
 }
 function loadPlan(){
   if(!window.fetch||location.protocol==='file:')return;
-  if(!window.B2Gate||!B2Gate.ok()){if(window.B2Gate)planLocked();return;}
+  if(!window.B2Gate||!B2Gate.ok()){if(window.B2Gate){planState='locked';planLocked();}return;}
+  planState='';
   function get(u){return fetch(u+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
   /* the check-in saves each day's plan to the claude/plan-data branch, so a new plan never needs a site publish; the copy in this folder is the fallback */
   get(PLAN_URL).catch(function(){return get('data/today.json');}).then(function(p){
