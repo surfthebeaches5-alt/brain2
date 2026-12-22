@@ -305,10 +305,10 @@ button,input,select{font-family:inherit;}
   .cal-tools .seg{display:none;}
 }
 </style>
-<link rel="stylesheet" href="assets/brain.css?v=2612220316">
+<link rel="stylesheet" href="assets/brain.css?v=2612220317">
 </head>
 <body>
-<script src="assets/shell.js?v=2612220316"></script>
+<script src="assets/shell.js?v=2612220317"></script>
 
 <main class="page">
   <div class="head">
@@ -410,11 +410,11 @@ button,input,select{font-family:inherit;}
   </div>
 </div>
 
-<script src="assets/gate.js?v=2612220316"></script>
-<script src="assets/gcal.js?v=2612220316"></script>
-<script src="assets/backup.js?v=2612220316"></script>
-<script src="assets/learn-today.js?v=2612220316"></script>
-<script src="assets/lessons.js?v=2612220316"></script>
+<script src="assets/gate.js?v=2612220317"></script>
+<script src="assets/gcal.js?v=2612220317"></script>
+<script src="assets/backup.js?v=2612220317"></script>
+<script src="assets/learn-today.js?v=2612220317"></script>
+<script src="assets/lessons.js?v=2612220317"></script>
 <script>
 /* ───────── helpers ───────── */
 function lsGet(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch(e){return null;}}
@@ -1139,13 +1139,13 @@ function renderCount(){
 }
 
 /* ───────── today's plan ─────────
-   data/today.json is written each morning by the energy check-in:
+   data/today.json (on the claude/plan-data branch) is written each morning by the energy check-in:
      {date:'YYYY-MM-DD', label, headline, energy, window, doFirst,
       reality:[[lead, reason]…],
       sections:[{name, time, later?, tasks:[{id, title, size, first, pair?}]}…], laterTitle}
    Sections marked later are shown under laterTitle and don't count toward progress.
    brain2DayPlanTicks1 {date, done:{taskId:true}}: what you've ticked, kept for that plan's date only. */
-var PLAN_SK='brain2DayPlanTicks1',dayPlan=null;
+var PLAN_SK='brain2DayPlanTicks1',dayPlan=null,PLAN_URL='https://raw.githubusercontent.com/surfthebeaches5-alt/brain2/claude/plan-data/data/today.json';
 function planTicks(){var t=lsGet(PLAN_SK);return t&&dayPlan&&t.date===dayPlan.date&&t.done&&typeof t.done==='object'?t.done:{};}
 function renderPlan(){
   var p=dayPlan,card=$('plan-card');
@@ -1190,7 +1190,9 @@ function planLocked(){
 function loadPlan(){
   if(!window.fetch||location.protocol==='file:')return;
   if(!window.B2Gate||!B2Gate.ok()){if(window.B2Gate)planLocked();return;}
-  fetch('data/today.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(p){
+  function get(u){return fetch(u+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+  /* the check-in saves each day's plan to the claude/plan-data branch, so a new plan never needs a site publish; the copy in this folder is the fallback */
+  get(PLAN_URL).catch(function(){return get('data/today.json');}).then(function(p){
     if(p&&Array.isArray(p.sections)&&(!dayPlan||JSON.stringify(p)!==JSON.stringify(dayPlan))){dayPlan=p;safe(renderPlan);}
   }).catch(function(){});
 }
