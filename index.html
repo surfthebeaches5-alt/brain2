@@ -53,7 +53,6 @@ button,input,select{font-family:inherit;}
 
 /* ───────── today's plan (data/today.json, written each morning by the energy check-in) ───────── */
 #cal-card.plan-on #cal,#cal-card.plan-on #legend,#cal-card.plan-on .qadd{display:none !important;}
-.plan-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
 .plan-head{font-family:var(--b2-serif);font-size:24px;font-weight:600;letter-spacing:-.4px;line-height:1.15;margin-bottom:12px;}
 .plan-prog{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:12px;font-weight:650;color:var(--muted);white-space:nowrap;}
 .plan-prog .bar{flex:1;height:7px;}
@@ -61,16 +60,27 @@ button,input,select{font-family:inherit;}
 .plan-first{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:14px;padding:12px 14px;margin-bottom:12px;}
 .plan-first small{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:750;color:var(--accent-deep);margin-bottom:3px;}
 .plan-first b{font-family:var(--b2-serif);font-size:17px;font-weight:600;line-height:1.25;}
-.plan-rc{background:var(--warm);border-radius:14px;padding:12px 14px;margin-bottom:18px;}
-.plan-rc summary{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:750;color:var(--muted);cursor:pointer;}
-.plan-rc ul{list-style:none;margin-top:8px;display:flex;flex-direction:column;gap:6px;}
-.plan-rc li{font-size:13px;line-height:1.45;color:var(--ink-2);}
-.plan-rc li b{color:var(--ink);font-weight:700;}
-.plan-blk{display:grid;grid-template-columns:118px minmax(0,1fr);gap:16px;margin-bottom:14px;}
-.plan-when{border-top:2px solid var(--accent-deep);padding-top:9px;align-self:start;}
-.plan-when b{display:block;font-family:var(--b2-serif);font-size:15px;font-weight:600;line-height:1.2;}
-.plan-when span{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px;}
-.plan-blk.later .plan-when{border-top-color:var(--line);}
+.plan-first .ps{font-size:12px;color:var(--ink-2);font-weight:500;margin-top:4px;line-height:1.45;}
+.plan-first .ps b{font-family:inherit;font-size:inherit;font-weight:650;}
+.plan-first .pp{margin-top:6px;}
+.plan-first .pp .chip{background:var(--raised);}
+.pgrid{display:grid;grid-template-columns:44px minmax(0,3fr) minmax(0,1.3fr);margin-top:4px;}
+.pgrid .plab{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:750;padding:0 0 10px 8px;}
+.pblk{position:absolute;left:5px;right:6px;z-index:1;display:flex;align-items:flex-start;gap:9px;padding:6px 9px;border-radius:10px;border-left:3px solid var(--accent-deep);background:var(--accent-soft);cursor:pointer;overflow:hidden;transition:box-shadow .14s;}
+.pblk.sm{padding-top:2px;padding-bottom:2px;}
+.pblk.sm b,.pblk.sm small{line-height:1.2;}
+.pblk:hover{box-shadow:0 2px 8px rgba(60,50,30,.12);}
+.pblk .ck{width:18px;height:18px;margin-top:1px;}
+.pblk .bx{flex:1;min-width:0;}
+.pblk b{display:block;font-size:12.5px;font-weight:650;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pblk small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pblk.pnow{background:linear-gradient(to bottom,var(--accent-line) var(--p),var(--accent-soft) var(--p));box-shadow:0 0 0 2px var(--accent-deep);}
+.pblk.pnow small{color:var(--accent-deep);}
+.pblk.plate{background:var(--warn-bg);border-left-color:var(--warn);}
+.pblk.plate small{color:var(--warn);}
+.pblk.gone{background:var(--ok-bg);border-left-color:var(--ok);}
+.pblk.gone b{text-decoration:line-through;color:var(--muted);}
+.pblk.gone .ck{background:var(--ok);border-color:var(--ok);}
 .ptask{display:flex;align-items:flex-start;gap:11px;padding:10px 12px;border-radius:12px;background:var(--warm);margin-bottom:5px;cursor:pointer;transition:background .14s;}
 .ptask:hover{background:var(--warm-deep);}
 .ptask .ck{margin-top:1px;}
@@ -300,17 +310,17 @@ button,input,select{font-family:inherit;}
   .now{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
 @media (max-width:760px){
-  .plan-blk{grid-template-columns:1fr;gap:8px;}
-  .plan-when{display:flex;align-items:baseline;gap:10px;}
+  .pgrid{grid-template-columns:38px minmax(0,1fr);}
+  .pgrid > :nth-child(3n){display:none;}
   .page{padding:22px 16px 60px;}
   .h1{font-size:30px;}
   .cal-tools .seg{display:none;}
 }
 </style>
-<link rel="stylesheet" href="assets/brain.css?v=2612220326">
+<link rel="stylesheet" href="assets/brain.css?v=2612220331">
 </head>
 <body>
-<script src="assets/shell.js?v=2612220326"></script>
+<script src="assets/shell.js?v=2612220331"></script>
 
 <main class="page">
   <div class="head">
@@ -408,11 +418,11 @@ button,input,select{font-family:inherit;}
   </div>
 </div>
 
-<script src="assets/gate.js?v=2612220326"></script>
-<script src="assets/gcal.js?v=2612220326"></script>
-<script src="assets/backup.js?v=2612220326"></script>
-<script src="assets/learn-today.js?v=2612220326"></script>
-<script src="assets/lessons.js?v=2612220326"></script>
+<script src="assets/gate.js?v=2612220331"></script>
+<script src="assets/gcal.js?v=2612220331"></script>
+<script src="assets/backup.js?v=2612220331"></script>
+<script src="assets/learn-today.js?v=2612220331"></script>
+<script src="assets/lessons.js?v=2612220331"></script>
 <script>
 /* ───────── helpers ───────── */
 function lsGet(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch(e){return null;}}
@@ -1140,48 +1150,78 @@ function renderCount(){
    data/today.json (on the claude/plan-data branch) is written each morning by the energy check-in:
      {date:'YYYY-MM-DD', label, headline, energy, window, doFirst,
       reality:[[lead, reason]…],
-      sections:[{name, time, later?, tasks:[{id, title, size, first, pair?}]}…], laterTitle}
+      sections:[{name, time, later?, tasks:[{id, title, start:'HH:MM', end:'HH:MM', size, first, pair?}]}…], laterTitle}
+   Tasks with a start time sit on the hour grid; ones without are listed under it. label, energy, window and reality are not shown.
    Sections marked later are shown under laterTitle and don't count toward progress.
    brain2DayPlanTicks1 {date, done:{taskId:true}}: what you've ticked, kept for that plan's date only. */
 /* the plan is the calendar's Day view: pressing Day swaps the hour grid for the day's plan, Week and Month are unchanged */
 var planState='',PLAN_SK='brain2DayPlanTicks1',dayPlan=null,PLAN_URL='https://raw.githubusercontent.com/surfthebeaches5-alt/brain2/claude/plan-data/data/today.json';
 function planTicks(){var t=lsGet(PLAN_SK);return t&&dayPlan&&t.date===dayPlan.date&&t.done&&typeof t.done==='object'?t.done:{};}
+function planRow(t,on){
+  return '<div class="ptask'+(on?' gone':'')+'" data-id="'+esc(t.id)+'" role="checkbox" aria-checked="'+(on?'true':'false')+'" tabindex="0"><span class="ck'+(on?' on':'')+'">'+(on?'✓':'')+'</span><div class="pb">'+
+    '<div class="pt"><span>'+esc(t.title)+'</span>'+(t.size?'<span class="chip">'+esc(t.size)+'</span>':'')+'</div>'+
+    (t.first?'<div class="ps"><b>First step:</b> '+esc(t.first)+'</div>':'')+
+    (t.pair?'<div class="pp"><span class="chip lav">Pairs with: '+esc(t.pair)+'</span></div>':'')+'</div></div>';
+}
 function renderPlan(){
   var p=dayPlan,box=$('plan'),on=view==='day';
   $('cal-card').classList.toggle('plan-on',on);box.hidden=!on;
   if(!on)return;
   if(planState==='locked'){box.innerHTML='<div class="empty" style="font-style:normal">Your plan for the day is hidden until you unlock it on this device.</div><button class="btn soft" id="plan-unlock" type="button">Unlock</button>';return;}
-  var isToday=!!p&&p.date===dk(today());
-  if(!p||!Array.isArray(p.sections)||!(dk(anchor)===p.date||+anchor===+today())){box.innerHTML='<div class="empty">No plan for this day. The morning check-in writes one each day.</div>';return;}
-  var done=planTicks(),total=0,dn=0,body='',laterOpen=false;
-  p.sections.forEach(function(s){
-    var rows=(s.tasks||[]).map(function(t){
-      var on=!!done[t.id];if(!s.later){total++;if(on)dn++;}
-      return '<div class="ptask'+(on?' gone':'')+'" data-id="'+esc(t.id)+'" role="checkbox" aria-checked="'+(on?'true':'false')+'" tabindex="0"><span class="ck'+(on?' on':'')+'">'+(on?'✓':'')+'</span><div class="pb">'+
-        '<div class="pt"><span>'+esc(t.title)+'</span>'+(t.size?'<span class="chip">'+esc(t.size)+'</span>':'')+'</div>'+
-        (t.first?'<div class="ps"><b>First step:</b> '+esc(t.first)+'</div>':'')+
-        (t.pair?'<div class="pp"><span class="chip lav">Pairs with: '+esc(t.pair)+'</span></div>':'')+'</div></div>';
-    }).join('');
-    if(!rows)return;
-    if(s.later&&!laterOpen){body+='<details class="plan-later"><summary>'+esc(p.laterTitle||'Later')+'</summary>';laterOpen=true;}
-    body+='<div class="plan-blk'+(s.later?' later':'')+'"><div class="plan-when"><b>'+esc(s.name)+'</b><span>'+esc(s.time||'')+'</span></div><div>'+rows+'</div></div>';
-  });
-  if(laterOpen)body+='</details>';
-  box.innerHTML='<div class="plan-meta">'+(p.label?'<span class="chip'+(isToday?'':' warn')+'">'+esc(p.label)+'</span>':'')+(p.energy?'<span class="chip lav">Energy: '+esc(p.energy)+'</span>':'')+(p.window?'<span class="chip">'+esc(p.window)+'</span>':'')+'</div>'+
-    (p.headline?'<div class="plan-head">'+esc(p.headline)+'</div>':'')+
+  var T=today(),live=!!p&&p.date===dk(T)&&+anchor===+T;
+  if(!p||!Array.isArray(p.sections)||!(dk(anchor)===p.date||+anchor===+T)){box.innerHTML='<div class="empty">No plan for this day. The morning check-in writes one each day.</div>';return;}
+  var done=planTicks(),timed=[],loose=[],later='',total=0,dn=0;
+  p.sections.forEach(function(s){(s.tasks||[]).forEach(function(t){
+    if(s.later){later+=planRow(t,!!done[t.id]);return;}
+    total++;if(done[t.id])dn++;
+    if(t.start){t._s=mins(t.start);t._e=mins(t.end)||t._s+30;if(t._e<=t._s)t._e=t._s+15;timed.push(t);}else loose.push(t);
+  });});
+  timed.sort(function(a,b){return a._s-b._s;});
+  /* "do first" is always the next thing not ticked: the earliest open block, then anything unscheduled */
+  var next=timed.concat(loose).filter(function(t){return !done[t.id];})[0];
+  var now=new Date(),nm=now.getHours()*60+now.getMinutes();
+  var h=(p.headline?'<div class="plan-head">'+esc(p.headline)+'</div>':'')+
     '<div class="plan-prog"><div class="bar"><i style="width:'+(total?dn/total*100:0)+'%"></i></div><span>'+(total&&dn===total?'All '+total+' done':dn+' of '+total+' done')+'</span></div>'+
-    (p.doFirst&&dn<total?'<div class="plan-first"><small>Do first, right now</small><b>'+esc(p.doFirst)+'</b></div>':'')+
-    (Array.isArray(p.reality)&&p.reality.length?'<details class="plan-rc"><summary>Reality check</summary><ul>'+p.reality.map(function(r){return '<li><b>'+esc(r[0])+'</b> '+esc(r[1]||'')+'</li>';}).join('')+'</ul></details>':'')+body;
+    (next?'<div class="plan-first"><small>'+(dn?'Next up':'Do first, right now')+'</small><b>'+esc(next.title)+'</b>'+
+      (next.first?'<div class="ps"><b>First step:</b> '+esc(next.first)+'</div>':'')+(next.pair?'<div class="pp"><span class="chip lav">Pairs with: '+esc(next.pair)+'</span></div>':'')+'</div>':'');
+  if(timed.length){
+    /* the day on an hour grid, like the calendar: plan blocks on the left, that day's calendar events on the right, a line for now */
+    var evs=onDay(eventsIn(anchor,addDays(anchor,1)),anchor).filter(function(e){return !e.allDay&&e.date===dk(anchor);});
+    var lo=24,hi=0;   /* the grid runs from the first planned hour to the last, so a full day shows in full and an evening plan is not lost at the bottom */
+    timed.forEach(function(t){lo=Math.min(lo,Math.floor(t._s/60));hi=Math.max(hi,Math.ceil(t._e/60));});
+    evs.forEach(function(e){e._s=mins(e.time);e._e=mins(e.endTime)||e._s+60;if(e._e<=e._s)e._e=e._s+30;lo=Math.min(lo,Math.floor(e._s/60));hi=Math.max(hi,Math.ceil(e._e/60));});
+    lo=Math.max(0,lo);hi=Math.min(24,Math.max(hi,lo+1));
+    var H=Math.round(Math.min(160,Math.max(64,900/(hi-lo))));   /* taller hours when the plan covers few of them, so short blocks stay true to the clock */
+    var hrs='';for(var x=lo;x<hi;x++)hrs+='<div class="hr">'+(x%12||12)+(x<12?'a':'p')+'</div>';
+    var bottom=0,blocks=timed.map(function(t){
+      var top=Math.max((t._s/60-lo)*H+1,bottom+3),ht=Math.max(30,(t._e-t._s)/60*H-3);bottom=top+ht;   /* short tasks keep a readable height and push the next one down */
+      var isDone=!!done[t.id],cls=isDone?' gone':'',extra='',fill='';
+      if(live&&!isDone){
+        if(nm>=t._s&&nm<t._e){cls=' pnow';fill='--p:'+Math.round((nm-t._s)/(t._e-t._s)*100)+'%;';extra=' · '+(t._e-nm)+' min left';}
+        else if(nm>=t._e){cls=' plate';extra=' · past its time';}
+      }
+      return '<div class="pblk'+cls+(ht<38?' sm':'')+'" data-id="'+esc(t.id)+'" role="checkbox" aria-checked="'+(isDone?'true':'false')+'" tabindex="0" style="top:'+top+'px;height:'+ht+'px;'+fill+'"><span class="ck'+(isDone?' on':'')+'">'+(isDone?'✓':'')+'</span><span class="bx"><b>'+esc(t.title)+'</b><small>'+fmtTime(t.start)+' – '+fmtTime(t.end||'')+extra+'</small></span></div>';
+    }).join('');
+    var evh=evs.map(function(e){var top=(e._s/60-lo)*H+1,ht=Math.max(18,(e._e-e._s)/60*H-3);
+      return '<div class="e" style="top:'+top+'px;height:'+ht+'px;cursor:default;--c:'+e.color+';--bgc:'+tint(e.color,.14)+'" title="'+esc(e.title)+'">'+esc(e.title)+'<small>'+fmtTime(e.time)+'</small></div>';}).join('');
+    var colH=Math.max((hi-lo)*H,bottom+6),line=live&&nm>=lo*60&&nm<=hi*60?'<div class="nowl" style="top:'+((nm/60-lo)*H)+'px"></div>':'';
+    var bg='background-image:repeating-linear-gradient(to bottom,transparent 0 '+(H-1)+'px,var(--hair) '+(H-1)+'px '+H+'px)';
+    h+='<div class="pgrid" style="--H:'+H+'px"><div></div><div class="plab">Plan</div><div class="plab">Calendar</div>'+
+      '<div class="hours">'+hrs+'</div><div class="col" style="height:'+colH+'px;'+bg+'">'+blocks+line+'</div><div class="col" style="height:'+colH+'px;'+bg+'">'+evh+line+'</div></div>';
+  }
+  if(loose.length)h+='<div class="grp" style="margin-top:16px"><span>Any time today</span></div>'+loose.map(function(t){return planRow(t,!!done[t.id]);}).join('');
+  if(later)h+='<details class="plan-later"><summary>'+esc(p.laterTitle||'Later')+'</summary>'+later+'</details>';
+  box.innerHTML=h;
 }
 function planToggle(row){
   if(!row||!dayPlan)return;var id=row.getAttribute('data-id'),done=planTicks(),next={};
   for(var k in done)if(done[k])next[k]=true;
   if(next[id])delete next[id];else next[id]=true;
   lsSet(PLAN_SK,{date:dayPlan.date,done:next});renderPlan();
-  var again=document.querySelector('#plan .ptask[data-id="'+String(id).replace(/"/g,'')+'"]');if(again&&document.activeElement===document.body)again.focus();
+  var again=document.querySelector('#plan [data-id="'+String(id).replace(/"/g,'')+'"]');if(again&&document.activeElement===document.body)again.focus();
 }
-$('plan').addEventListener('click',function(e){if(e.target.closest('#plan-unlock')){if(B2Gate()){planState='';renderPlan();loadPlan();}return;}if(e.target.closest('summary'))return;planToggle(e.target.closest('.ptask'));});
-$('plan').addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&e.target.classList&&e.target.classList.contains('ptask')){e.preventDefault();planToggle(e.target);}});
+$('plan').addEventListener('click',function(e){if(e.target.closest('#plan-unlock')){if(B2Gate()){planState='';renderPlan();loadPlan();}return;}if(e.target.closest('summary'))return;planToggle(e.target.closest('.ptask,.pblk'));});
+$('plan').addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&e.target.classList&&(e.target.classList.contains('ptask')||e.target.classList.contains('pblk'))){e.preventDefault();planToggle(e.target);}});
 /* the plan sits behind the same password as Finances and Library: until it has been typed in this browser, Day view only offers to unlock */
 function loadPlan(){
   if(!window.fetch||location.protocol==='file:')return;
@@ -1216,7 +1256,7 @@ window.addEventListener('storage',function(e){
   else if(e.key&&e.key.indexOf('fitnessTracker1_day_')===0){safe(renderBody);safe(renderCount);}
   else if(e.key==='lifeCalendar1'||e.key==='weeklyAuditArchive'||(e.key&&e.key.indexOf('monthlyPlanner1_')===0))safe(renderCal);
 });
-setInterval(function(){safe(renderHead);if(view!=='month'&&+anchor===+today())safe(renderCal);},60000);
+setInterval(function(){safe(renderHead);if(view!=='month'&&+anchor===+today())safe(renderCal);if(view==='day'&&!$('plan').contains(document.activeElement))safe(renderPlan);},60000);
 </script>
 </body>
 </html>
