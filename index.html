@@ -51,6 +51,38 @@ button,input,select{font-family:inherit;}
 .bar i{display:block;height:100%;border-radius:4px;background:var(--accent);}
 .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
 
+/* ───────── today's plan (data/today.json, written each morning by the energy check-in) ───────── */
+.plan-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+.plan-head{font-family:var(--b2-serif);font-size:24px;font-weight:600;letter-spacing:-.4px;line-height:1.15;margin-bottom:12px;}
+.plan-prog{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:12px;font-weight:650;color:var(--muted);white-space:nowrap;}
+.plan-prog .bar{flex:1;height:7px;}
+.plan-prog .bar i{background:var(--ok);transition:width .25s;}
+.plan-first{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:14px;padding:12px 14px;margin-bottom:12px;}
+.plan-first small{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:750;color:var(--accent-deep);margin-bottom:3px;}
+.plan-first b{font-family:var(--b2-serif);font-size:17px;font-weight:600;line-height:1.25;}
+.plan-rc{background:var(--warm);border-radius:14px;padding:12px 14px;margin-bottom:18px;}
+.plan-rc summary{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:750;color:var(--muted);cursor:pointer;}
+.plan-rc ul{list-style:none;margin-top:8px;display:flex;flex-direction:column;gap:6px;}
+.plan-rc li{font-size:13px;line-height:1.45;color:var(--ink-2);}
+.plan-rc li b{color:var(--ink);font-weight:700;}
+.plan-blk{display:grid;grid-template-columns:118px minmax(0,1fr);gap:16px;margin-bottom:14px;}
+.plan-when{border-top:2px solid var(--accent-deep);padding-top:9px;align-self:start;}
+.plan-when b{display:block;font-family:var(--b2-serif);font-size:15px;font-weight:600;line-height:1.2;}
+.plan-when span{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px;}
+.plan-blk.later .plan-when{border-top-color:var(--line);}
+.ptask{display:flex;align-items:flex-start;gap:11px;padding:10px 12px;border-radius:12px;background:var(--warm);margin-bottom:5px;cursor:pointer;transition:background .14s;}
+.ptask:hover{background:var(--warm-deep);}
+.ptask .ck{margin-top:1px;}
+.ptask .pb{flex:1;min-width:0;}
+.ptask .pt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13.5px;font-weight:650;line-height:1.35;}
+.ptask .ps{font-size:12px;color:var(--muted);font-weight:500;margin-top:3px;line-height:1.45;}
+.ptask .ps b{color:var(--ink-2);font-weight:650;}
+.ptask .pp{margin-top:6px;}
+.ptask.gone{background:var(--ok-bg);}
+.ptask.gone .pt span:first-child{text-decoration:line-through;color:var(--muted);}
+.ptask.gone .ck{background:var(--ok);border-color:var(--ok);}
+.plan-later{margin-top:20px;padding-top:4px;border-top:1px dashed var(--line);}
+
 /* ───────── calendar ───────── */
 .cal-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
 .sync{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:650;padding:5px 10px;border-radius:20px;border:none;cursor:pointer;white-space:nowrap;font-family:inherit;}
@@ -266,15 +298,17 @@ button,input,select{font-family:inherit;}
   .now{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
 @media (max-width:760px){
+  .plan-blk{grid-template-columns:1fr;gap:8px;}
+  .plan-when{display:flex;align-items:baseline;gap:10px;}
   .page{padding:22px 16px 60px;}
   .h1{font-size:30px;}
   .cal-tools .seg{display:none;}
 }
 </style>
-<link rel="stylesheet" href="assets/brain.css?v=2611221908">
+<link rel="stylesheet" href="assets/brain.css?v=2612220316">
 </head>
 <body>
-<script src="assets/shell.js?v=2611221908"></script>
+<script src="assets/shell.js?v=2612220316"></script>
 
 <main class="page">
   <div class="head">
@@ -284,6 +318,12 @@ button,input,select{font-family:inherit;}
 
   <div class="grid">
     <div class="stack">
+      <!-- TODAY'S PLAN: filled from data/today.json, which the morning energy check-in rewrites each day. Hidden until there is a plan. -->
+      <section class="card" id="plan-card" hidden>
+        <div class="card-h"><div class="card-t" id="plan-title">Today&rsquo;s plan</div><div class="plan-meta" id="plan-meta"></div></div>
+        <div id="plan"></div>
+      </section>
+
       <!-- CALENDAR -->
       <section class="card" id="cal-card">
         <div class="card-h">
@@ -370,10 +410,11 @@ button,input,select{font-family:inherit;}
   </div>
 </div>
 
-<script src="assets/gcal.js?v=2611221908"></script>
-<script src="assets/backup.js?v=2611221908"></script>
-<script src="assets/learn-today.js?v=2611221908"></script>
-<script src="assets/lessons.js?v=2611221908"></script>
+<script src="assets/gate.js?v=2612220316"></script>
+<script src="assets/gcal.js?v=2612220316"></script>
+<script src="assets/backup.js?v=2612220316"></script>
+<script src="assets/learn-today.js?v=2612220316"></script>
+<script src="assets/lessons.js?v=2612220316"></script>
 <script>
 /* ───────── helpers ───────── */
 function lsGet(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch(e){return null;}}
@@ -1097,10 +1138,69 @@ function renderCount(){
   $('ck-count').textContent=on+' of '+all;
 }
 
+/* ───────── today's plan ─────────
+   data/today.json is written each morning by the energy check-in:
+     {date:'YYYY-MM-DD', label, headline, energy, window, doFirst,
+      reality:[[lead, reason]…],
+      sections:[{name, time, later?, tasks:[{id, title, size, first, pair?}]}…], laterTitle}
+   Sections marked later are shown under laterTitle and don't count toward progress.
+   brain2DayPlanTicks1 {date, done:{taskId:true}}: what you've ticked, kept for that plan's date only. */
+var PLAN_SK='brain2DayPlanTicks1',dayPlan=null;
+function planTicks(){var t=lsGet(PLAN_SK);return t&&dayPlan&&t.date===dayPlan.date&&t.done&&typeof t.done==='object'?t.done:{};}
+function renderPlan(){
+  var p=dayPlan,card=$('plan-card');
+  if(!p||!Array.isArray(p.sections)){card.hidden=true;return;}
+  var done=planTicks(),isToday=p.date===dk(today()),total=0,dn=0,body='',laterOpen=false;
+  p.sections.forEach(function(s){
+    var rows=(s.tasks||[]).map(function(t){
+      var on=!!done[t.id];if(!s.later){total++;if(on)dn++;}
+      return '<div class="ptask'+(on?' gone':'')+'" data-id="'+esc(t.id)+'" role="checkbox" aria-checked="'+(on?'true':'false')+'" tabindex="0"><span class="ck'+(on?' on':'')+'">'+(on?'✓':'')+'</span><div class="pb">'+
+        '<div class="pt"><span>'+esc(t.title)+'</span>'+(t.size?'<span class="chip">'+esc(t.size)+'</span>':'')+'</div>'+
+        (t.first?'<div class="ps"><b>First step:</b> '+esc(t.first)+'</div>':'')+
+        (t.pair?'<div class="pp"><span class="chip lav">Pairs with: '+esc(t.pair)+'</span></div>':'')+'</div></div>';
+    }).join('');
+    if(!rows)return;
+    if(s.later&&!laterOpen){body+='<div class="plan-later"><div class="grp"><span>'+esc(p.laterTitle||'Later')+'</span></div>';laterOpen=true;}
+    body+='<div class="plan-blk'+(s.later?' later':'')+'"><div class="plan-when"><b>'+esc(s.name)+'</b><span>'+esc(s.time||'')+'</span></div><div>'+rows+'</div></div>';
+  });
+  if(laterOpen)body+='</div>';
+  $('plan-title').textContent=isToday?'Today\u2019s plan':'Latest plan';
+  $('plan-meta').innerHTML=(p.label?'<span class="chip'+(isToday?'':' warn')+'">'+esc(p.label)+'</span>':'')+(p.energy?'<span class="chip lav">Energy: '+esc(p.energy)+'</span>':'')+(p.window?'<span class="chip">'+esc(p.window)+'</span>':'');
+  $('plan').innerHTML=(p.headline?'<div class="plan-head">'+esc(p.headline)+'</div>':'')+
+    '<div class="plan-prog"><div class="bar"><i style="width:'+(total?dn/total*100:0)+'%"></i></div><span>'+(total&&dn===total?'All '+total+' done':dn+' of '+total+' done')+'</span></div>'+
+    (p.doFirst&&dn<total?'<div class="plan-first"><small>Do first, right now</small><b>'+esc(p.doFirst)+'</b></div>':'')+
+    (Array.isArray(p.reality)&&p.reality.length?'<details class="plan-rc"'+(dn?'':' open')+'><summary>Reality check</summary><ul>'+p.reality.map(function(r){return '<li><b>'+esc(r[0])+'</b> '+esc(r[1]||'')+'</li>';}).join('')+'</ul></details>':'')+body;
+  card.hidden=false;
+}
+function planToggle(row){
+  if(!row||!dayPlan)return;var id=row.getAttribute('data-id'),done=planTicks(),next={};
+  for(var k in done)if(done[k])next[k]=true;
+  if(next[id])delete next[id];else next[id]=true;
+  lsSet(PLAN_SK,{date:dayPlan.date,done:next});renderPlan();
+  var again=document.querySelector('#plan .ptask[data-id="'+String(id).replace(/"/g,'')+'"]');if(again&&document.activeElement===document.body)again.focus();
+}
+$('plan').addEventListener('click',function(e){if(e.target.closest('#plan-unlock')){if(B2Gate()){$('plan-card').hidden=true;loadPlan();}return;}if(e.target.closest('summary'))return;planToggle(e.target.closest('.ptask'));});
+$('plan').addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&e.target.classList&&e.target.classList.contains('ptask')){e.preventDefault();planToggle(e.target);}});
+/* the plan sits behind the same password as Finances and Library: until it has been typed in this browser, the card only offers to unlock */
+function planLocked(){
+  $('plan-title').textContent='Today\u2019s plan';$('plan-meta').innerHTML='<span class="chip">Locked</span>';
+  $('plan').innerHTML='<div class="empty" style="font-style:normal">Your plan for the day is hidden until you unlock it on this device.</div><button class="btn soft" id="plan-unlock" type="button">Unlock</button>';
+  $('plan-card').hidden=false;
+}
+function loadPlan(){
+  if(!window.fetch||location.protocol==='file:')return;
+  if(!window.B2Gate||!B2Gate.ok()){if(window.B2Gate)planLocked();return;}
+  fetch('data/today.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(p){
+    if(p&&Array.isArray(p.sections)&&(!dayPlan||JSON.stringify(p)!==JSON.stringify(dayPlan))){dayPlan=p;safe(renderPlan);}
+  }).catch(function(){});
+}
+
 /* ───────── boot ───────── */
 safe(renderHead);safe(renderBills);safe(renderNow);safe(renderDC);safe(renderTasks);safe(renderLang);safe(renderLearn);safe(renderBody);safe(renderCount);
 safe(function(){var c=GCal.cached();if(GCal.configured()&&c){gEvents=c.events||[];gAt=c.at;}});
 safe(renderCal);safe(syncLabel);safe(renderBackup);safe(renderLessons);
+safe(loadPlan);setInterval(function(){safe(loadPlan);},600000);   /* the morning check-in rewrites the plan; pick it up without a reload */
+document.addEventListener('visibilitychange',function(){if(!document.hidden)safe(loadPlan);});
 setInterval(function(){safe(renderLessons);},60000);   /* a lesson moves to "to confirm" when it ends */
 if(GCal.configured()&&GCal.connected())loadGoogle(true);
 /* stay in step when another tab (Finances, Library, Languages…) changes data */
@@ -1113,6 +1213,7 @@ window.addEventListener('storage',function(e){
   else if(e.key==='dcGuide1'||e.key==='dcPassport1')safe(renderDC);
   if(e.key==='brain2Lessons1'||e.key==='lifeCalendar1')safe(renderLessons);
   else if(e.key===TASK_SK){safe(renderTasks);safe(renderCount);}
+  else if(e.key===PLAN_SK)safe(renderPlan);
   else if(e.key&&e.key.indexOf('fitnessTracker1_day_')===0){safe(renderBody);safe(renderCount);}
   else if(e.key==='lifeCalendar1'||e.key==='weeklyAuditArchive'||(e.key&&e.key.indexOf('monthlyPlanner1_')===0))safe(renderCal);
 });

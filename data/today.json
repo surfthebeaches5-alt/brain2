@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-21",
+  "label": "Monday night, December 21",
+  "headline": "Laundry in, bag packed, bed by 11:30",
+  "energy": "High",
+  "window": "About 1.5 hours",
+  "doFirst": "Put the trip laundry in the washer.",
+  "reality": [
+    [
+      "Pack tonight, not tomorrow.",
+      "Tomorrow is your last workday and already holds the web edits. Packing is 30 minutes and you have the energy now."
+    ],
+    [
+      "Laundry goes first.",
+      "It is 10 minutes of your time and the machine does the rest. Trip clothes have to be dry before they go in the bag."
+    ],
+    [
+      "No work tonight.",
+      "The web edits are tomorrow morning's job."
+    ],
+    [
+      "The Employer Collaborative form is a bonus.",
+      "Only if the edits are done tomorrow. Otherwise it waits until you are back."
+    ]
+  ],
+  "sections": [
+    {
+      "name": "Now",
+      "time": "10:15 PM",
+      "tasks": [
+        {
+          "id": "wash",
+          "title": "Start laundry, trip clothes first",
+          "size": "10 min",
+          "first": "Grab what you want for the trip that is not clean and put it in the washer."
+        }
+      ]
+    },
+    {
+      "name": "While the wash runs",
+      "time": "10:25 PM",
+      "tasks": [
+        {
+          "id": "pack",
+          "title": "Pack the bag",
+          "size": "30 min",
+          "first": "Put the Ziploc bags and toiletries on your bed next to the outfits.",
+          "pair": "Spanish audio or a podcast"
+        },
+        {
+          "id": "note",
+          "title": "Leave out what you need tomorrow and Wednesday morning",
+          "size": "5 min",
+          "first": "Write those items on a note and set it on top of the bag."
+        },
+        {
+          "id": "dryer",
+          "title": "Move laundry to the dryer",
+          "size": "2 min",
+          "first": "Go when the washer ends."
+        }
+      ]
+    },
+    {
+      "name": "Wind down",
+      "time": "11:10 PM",
+      "tasks": [
+        {
+          "id": "fold",
+          "title": "Fold the dry trip clothes into the bag",
+          "size": "10 min",
+          "first": "Pull only the trip clothes out of the dryer."
+        },
+        {
+          "id": "bed",
+          "title": "Get ready for bed",
+          "size": "15 min",
+          "first": "Phone on the charger first."
+        }
+      ]
+    },
+    {
+      "later": true,
+      "name": "Morning",
+      "time": "Tuesday",
+      "tasks": [
+        {
+          "id": "edits",
+          "title": "Web design team edits on the redesign pages",
+          "size": "1 hour or more",
+          "first": "Open the feedback and list the edits page by page."
+        }
+      ]
+    },
+    {
+      "later": true,
+      "name": "Midday",
+      "time": "Tuesday",
+      "tasks": [
+        {
+          "id": "form",
+          "title": "Employer Collaborative form, only if the edits are done",
+          "size": "30 min",
+          "first": "Open a blank Microsoft Form and type the title."
+        }
+      ]
+    },
+    {
+      "later": true,
+      "name": "Evening",
+      "time": "Tuesday",
+      "tasks": [
+        {
+          "id": "final",
+          "title": "Add the last toiletries and check in for your flight",
+          "size": "10 min",
+          "first": "Read the note on top of the bag."
+        }
+      ]
+    }
+  ],
+  "laterTitle": "Tomorrow"
+}

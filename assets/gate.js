@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────
-   Brain 2.0 — the password prompt on Finances and Library.
+   Brain 2.0 — the password prompt on Finances and Library, and on Today's plan card.
    The password itself is not in the code: only a scrambled fingerprint of it
    (salted SHA-256, repeated) that can't be turned back into the password.
    This keeps casual visitors out; it is not real security, because the pages
@@ -43,4 +43,6 @@
     return a!=null&&print(a)===HASH?keep():false;
   };
   window.B2Gate.print=print;
+  /* true when the password has already been given in this browser; never asks (Today uses it to decide whether to show the plan or an Unlock button) */
+  window.B2Gate.ok=function(){var s=null;try{s=localStorage.getItem(KEY);}catch(e){}return s===HASH;};
 })();
