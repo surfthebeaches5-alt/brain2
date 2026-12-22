@@ -52,7 +52,8 @@ button,input,select{font-family:inherit;}
 .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
 
 /* ───────── today's plan (data/today.json, written each morning by the energy check-in) ───────── */
-.plan-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+#cal-card.plan-on #cal,#cal-card.plan-on #legend,#cal-card.plan-on .qadd{display:none !important;}
+.plan-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
 .plan-head{font-family:var(--b2-serif);font-size:24px;font-weight:600;letter-spacing:-.4px;line-height:1.15;margin-bottom:12px;}
 .plan-prog{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:12px;font-weight:650;color:var(--muted);white-space:nowrap;}
 .plan-prog .bar{flex:1;height:7px;}
@@ -81,7 +82,8 @@ button,input,select{font-family:inherit;}
 .ptask.gone{background:var(--ok-bg);}
 .ptask.gone .pt span:first-child{text-decoration:line-through;color:var(--muted);}
 .ptask.gone .ck{background:var(--ok);border-color:var(--ok);}
-.plan-later{margin-top:20px;padding-top:4px;border-top:1px dashed var(--line);}
+.plan-later{margin-top:8px;padding-top:12px;border-top:1px dashed var(--line);}
+.plan-later summary{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:750;color:var(--muted);cursor:pointer;margin-bottom:12px;}
 
 /* ───────── calendar ───────── */
 .cal-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
@@ -305,10 +307,10 @@ button,input,select{font-family:inherit;}
   .cal-tools .seg{display:none;}
 }
 </style>
-<link rel="stylesheet" href="assets/brain.css?v=2612220324">
+<link rel="stylesheet" href="assets/brain.css?v=2612220326">
 </head>
 <body>
-<script src="assets/shell.js?v=2612220324"></script>
+<script src="assets/shell.js?v=2612220326"></script>
 
 <main class="page">
   <div class="head">
@@ -339,13 +341,9 @@ button,input,select{font-family:inherit;}
           <div class="qmsg" id="qmsg"></div>
         </div>
         <div id="cal"></div>
+        <!-- Day view shows the day's plan here in place of the hour grid (data/today.json, rewritten each morning by the energy check-in) -->
+        <div id="plan" hidden></div>
         <div class="legend" id="legend"></div>
-      </section>
-
-      <!-- TODAY'S PLAN: filled from data/today.json, which the morning energy check-in rewrites each day. Shown only in the calendar's Day view, under the calendar. -->
-      <section class="card" id="plan-card" hidden>
-        <div class="card-h"><div class="card-t" id="plan-title">Today&rsquo;s plan</div><div class="plan-meta" id="plan-meta"></div></div>
-        <div id="plan"></div>
       </section>
 
       <!-- RIGHT NOW -->
@@ -410,11 +408,11 @@ button,input,select{font-family:inherit;}
   </div>
 </div>
 
-<script src="assets/gate.js?v=2612220324"></script>
-<script src="assets/gcal.js?v=2612220324"></script>
-<script src="assets/backup.js?v=2612220324"></script>
-<script src="assets/learn-today.js?v=2612220324"></script>
-<script src="assets/lessons.js?v=2612220324"></script>
+<script src="assets/gate.js?v=2612220326"></script>
+<script src="assets/gcal.js?v=2612220326"></script>
+<script src="assets/backup.js?v=2612220326"></script>
+<script src="assets/learn-today.js?v=2612220326"></script>
+<script src="assets/lessons.js?v=2612220326"></script>
 <script>
 /* ───────── helpers ───────── */
 function lsGet(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch(e){return null;}}
@@ -1145,15 +1143,17 @@ function renderCount(){
       sections:[{name, time, later?, tasks:[{id, title, size, first, pair?}]}…], laterTitle}
    Sections marked later are shown under laterTitle and don't count toward progress.
    brain2DayPlanTicks1 {date, done:{taskId:true}}: what you've ticked, kept for that plan's date only. */
-/* the plan belongs to the Day view: it appears under the calendar when Day is showing today (or the day the plan was written for) */
-function planShows(){return view==='day'&&(+anchor===+today()||(!!dayPlan&&dk(anchor)===dayPlan.date));}
+/* the plan is the calendar's Day view: pressing Day swaps the hour grid for the day's plan, Week and Month are unchanged */
 var planState='',PLAN_SK='brain2DayPlanTicks1',dayPlan=null,PLAN_URL='https://raw.githubusercontent.com/surfthebeaches5-alt/brain2/claude/plan-data/data/today.json';
 function planTicks(){var t=lsGet(PLAN_SK);return t&&dayPlan&&t.date===dayPlan.date&&t.done&&typeof t.done==='object'?t.done:{};}
 function renderPlan(){
-  var p=dayPlan,card=$('plan-card');
-  if(planState==='locked'){planLocked();return;}
-  if(!p||!Array.isArray(p.sections)||!planShows()){card.hidden=true;return;}
-  var done=planTicks(),isToday=p.date===dk(today()),total=0,dn=0,body='',laterOpen=false;
+  var p=dayPlan,box=$('plan'),on=view==='day';
+  $('cal-card').classList.toggle('plan-on',on);box.hidden=!on;
+  if(!on)return;
+  if(planState==='locked'){box.innerHTML='<div class="empty" style="font-style:normal">Your plan for the day is hidden until you unlock it on this device.</div><button class="btn soft" id="plan-unlock" type="button">Unlock</button>';return;}
+  var isToday=!!p&&p.date===dk(today());
+  if(!p||!Array.isArray(p.sections)||!(dk(anchor)===p.date||+anchor===+today())){box.innerHTML='<div class="empty">No plan for this day. The morning check-in writes one each day.</div>';return;}
+  var done=planTicks(),total=0,dn=0,body='',laterOpen=false;
   p.sections.forEach(function(s){
     var rows=(s.tasks||[]).map(function(t){
       var on=!!done[t.id];if(!s.later){total++;if(on)dn++;}
@@ -1163,17 +1163,15 @@ function renderPlan(){
         (t.pair?'<div class="pp"><span class="chip lav">Pairs with: '+esc(t.pair)+'</span></div>':'')+'</div></div>';
     }).join('');
     if(!rows)return;
-    if(s.later&&!laterOpen){body+='<div class="plan-later"><div class="grp"><span>'+esc(p.laterTitle||'Later')+'</span></div>';laterOpen=true;}
+    if(s.later&&!laterOpen){body+='<details class="plan-later"><summary>'+esc(p.laterTitle||'Later')+'</summary>';laterOpen=true;}
     body+='<div class="plan-blk'+(s.later?' later':'')+'"><div class="plan-when"><b>'+esc(s.name)+'</b><span>'+esc(s.time||'')+'</span></div><div>'+rows+'</div></div>';
   });
-  if(laterOpen)body+='</div>';
-  $('plan-title').textContent=isToday?'Today\u2019s plan':'Latest plan';
-  $('plan-meta').innerHTML=(p.label?'<span class="chip'+(isToday?'':' warn')+'">'+esc(p.label)+'</span>':'')+(p.energy?'<span class="chip lav">Energy: '+esc(p.energy)+'</span>':'')+(p.window?'<span class="chip">'+esc(p.window)+'</span>':'');
-  $('plan').innerHTML=(p.headline?'<div class="plan-head">'+esc(p.headline)+'</div>':'')+
+  if(laterOpen)body+='</details>';
+  box.innerHTML='<div class="plan-meta">'+(p.label?'<span class="chip'+(isToday?'':' warn')+'">'+esc(p.label)+'</span>':'')+(p.energy?'<span class="chip lav">Energy: '+esc(p.energy)+'</span>':'')+(p.window?'<span class="chip">'+esc(p.window)+'</span>':'')+'</div>'+
+    (p.headline?'<div class="plan-head">'+esc(p.headline)+'</div>':'')+
     '<div class="plan-prog"><div class="bar"><i style="width:'+(total?dn/total*100:0)+'%"></i></div><span>'+(total&&dn===total?'All '+total+' done':dn+' of '+total+' done')+'</span></div>'+
     (p.doFirst&&dn<total?'<div class="plan-first"><small>Do first, right now</small><b>'+esc(p.doFirst)+'</b></div>':'')+
-    (Array.isArray(p.reality)&&p.reality.length?'<details class="plan-rc"'+(dn?'':' open')+'><summary>Reality check</summary><ul>'+p.reality.map(function(r){return '<li><b>'+esc(r[0])+'</b> '+esc(r[1]||'')+'</li>';}).join('')+'</ul></details>':'')+body;
-  card.hidden=false;
+    (Array.isArray(p.reality)&&p.reality.length?'<details class="plan-rc"><summary>Reality check</summary><ul>'+p.reality.map(function(r){return '<li><b>'+esc(r[0])+'</b> '+esc(r[1]||'')+'</li>';}).join('')+'</ul></details>':'')+body;
 }
 function planToggle(row){
   if(!row||!dayPlan)return;var id=row.getAttribute('data-id'),done=planTicks(),next={};
@@ -1182,17 +1180,12 @@ function planToggle(row){
   lsSet(PLAN_SK,{date:dayPlan.date,done:next});renderPlan();
   var again=document.querySelector('#plan .ptask[data-id="'+String(id).replace(/"/g,'')+'"]');if(again&&document.activeElement===document.body)again.focus();
 }
-$('plan').addEventListener('click',function(e){if(e.target.closest('#plan-unlock')){if(B2Gate()){planState='';$('plan-card').hidden=true;loadPlan();}return;}if(e.target.closest('summary'))return;planToggle(e.target.closest('.ptask'));});
+$('plan').addEventListener('click',function(e){if(e.target.closest('#plan-unlock')){if(B2Gate()){planState='';renderPlan();loadPlan();}return;}if(e.target.closest('summary'))return;planToggle(e.target.closest('.ptask'));});
 $('plan').addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&e.target.classList&&e.target.classList.contains('ptask')){e.preventDefault();planToggle(e.target);}});
-/* the plan sits behind the same password as Finances and Library: until it has been typed in this browser, the card only offers to unlock */
-function planLocked(){
-  $('plan-title').textContent='Today\u2019s plan';$('plan-meta').innerHTML='<span class="chip">Locked</span>';
-  $('plan').innerHTML='<div class="empty" style="font-style:normal">Your plan for the day is hidden until you unlock it on this device.</div><button class="btn soft" id="plan-unlock" type="button">Unlock</button>';
-  $('plan-card').hidden=!planShows();
-}
+/* the plan sits behind the same password as Finances and Library: until it has been typed in this browser, Day view only offers to unlock */
 function loadPlan(){
   if(!window.fetch||location.protocol==='file:')return;
-  if(!window.B2Gate||!B2Gate.ok()){if(window.B2Gate){planState='locked';planLocked();}return;}
+  if(!window.B2Gate||!B2Gate.ok()){if(window.B2Gate){planState='locked';safe(renderPlan);}return;}
   planState='';
   function get(u){return fetch(u+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
   /* the check-in saves each day's plan to the claude/plan-data branch, so a new plan never needs a site publish; the copy in this folder is the fallback */
